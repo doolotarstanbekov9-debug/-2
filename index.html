@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Числовая удача</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 2px solid #ffcc00;
+        }
+        
+        h1 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+        }
+        
+        .balance {
+            background: rgba(255, 204, 0, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #ffcc00;
+        }
+        
+        .balance h2 {
+            color: #ffcc00;
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .bet-control, .number-control {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bet-control input, .number-control input {
+            width: 200px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #ffcc00;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+        
+        .slider {
+            width: 200px;
+            margin-top: 5px;
+        }
+        
+        button {
+            background: linear-gradient(to bottom, #ffcc00, #ff9900);
+            color: #000;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 5px 15px rgba(255, 204, 0, 0.4);
+        }
+        
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 204, 0, 0.6);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button:disabled {
+            background: #666;
+            color: #999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .result-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #ffcc00;
+            text-shadow: 0 0 15px rgba(255, 204, 0, 0.7);
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .result-message {
+            font-size: 1.5rem;
+            margin-top: 10px;
+            min-height: 30px;
+        }
+        
+        .win {
+            color: #4CAF50;
+        }
+        
+        .lose {
+            color: #f44336;
+        }
+        
+        .history {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            max-height: 100px;
+            overflow-y: auto;
+        }
+        
+        .history-item {
+            background: rgba(255, 255, 255, 0.1);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+        }
+        
+        .history-win {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+        
+        .history-lose {
+            background: rgba(244, 67, 54, 0.3);
+            color: #f44336;
+        }
+        
+        @media (max-width: 500px) {
+            .game-container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .result-number {
+                font-size: 3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>ЧИСЛОВАЯ УДАЧА</h1>
+        
+        <div class="balance">
+            <h2 id="balance">1000 монет</h2>
+            <p>Ваш баланс</p>
+        </div>
+        
+        <div class="controls">
+            <div class="bet-control">
+                <label>Ставка: <span id="betValue">50</span> монет</label>
+                <input type="range" id="betSlider" class="slider" min="10" max="500" value="50" step="10">
+            </div>
+            
+            <div class="number-control">
+                <label>Выберите число (1-10):</label>
+                <input type="number" id="numberInput" min="1" max="10" value="5">
+            </div>
+        </div>
+        
+        <button id="playButton">ИГРАТЬ</button>
+        
+        <div class="result">
+            <div class="result-number" id="resultNumber">?</div>
+            <div class="result-message" id="resultMessage">Сделайте ставку и нажмите "Играть"</div>
+            
+            <div class="history" id="history">
+                <!-- История результатов будет здесь -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Игровые переменные
+        let balance = 1000;
+        let currentBet = 50;
+        let currentNumber = 5;
+        let gameHistory = [];
+        
+        // Элементы DOM
+        const balanceEl = document.getElementById('balance');
+        const betValueEl = document.getElementById('betValue');
+        const betSliderEl = document.getElementById('betSlider');
+        const numberInputEl = document.getElementById('numberInput');
+        const playButtonEl = document.getElementById('playButton');
+        const resultNumberEl = document.getElementById('resultNumber');
+        const resultMessageEl = document.getElementById('resultMessage');
+        const historyEl = document.getElementById('history');
+        
+        // Обновление отображения баланса
+        function updateBalance() {
+            balanceEl.textContent = balance + ' монет';
+        }
+        
+        // Обновление ставки при изменении слайдера
+        betSliderEl.addEventListener('input', function() {
+            currentBet = parseInt(this.value);
+            betValueEl.textContent = currentBet;
+        });
+        
+        // Обновление выбранного числа
+        numberInputEl.addEventListener('input', function() {
+            let value = parseInt(this.value);
+            if (value < 1) value = 1;
+            if (value > 10) value = 10;
+            currentNumber = value;
+            this.value = value;
+        });
+        
+        // Анимация случайных чисел
+        function animateNumbers(finalNumber, isWin) {
+            let counter = 0;
+            const duration = 2000; // 2 секунды анимации
+            const interval = 50; // обновление каждые 50мс
+            const steps = duration / interval;
+            let currentStep = 0;
+            
+            resultNumberEl.textContent = "?";
+            resultMessageEl.textContent = "Крутим...";
+            playButtonEl.disabled = true;
+            
+            const animation = setInterval(() => {
+                // Генерация случайного числа для анимации
+                const randomNum = Math.floor(Math.random() * 10) + 1;
+                resultNumberEl.textContent = randomNum;
+                
+                currentStep++;
+                
+                // Завершение анимации
+                if (currentStep >= steps) {
+                    clearInterval(animation);
+                    resultNumberEl.textContent = finalNumber;
+                    
+                    if (isWin) {
+                        resultMessageEl.textContent = `Вы выиграли ${currentBet * 2} монет!`;
+                        resultMessageEl.className = 'result-message win';
+                    } else {
+                        resultMessageEl.textContent = 'Вы проиграли ставку';
+                        resultMessageEl.className = 'result-message lose';
+                    }
+                    
+                    playButtonEl.disabled = false;
+                    
+                    // Добавляем результат в историю
+                    addToHistory(finalNumber, isWin);
+                }
+            }, interval);
+        }
+        
+        // Добавление результата в историю
+        function addToHistory(number, isWin) {
+            const historyItem = document.createElement('div');
+            historyItem.className = `history-item ${isWin ? 'history-win' : 'history-lose'}`;
+            historyItem.textContent = number;
+            
+            gameHistory.push({number, isWin});
+            
+            // Ограничиваем историю последними 10 результатами
+            if (gameHistory.length > 10) {
+                gameHistory.shift();
+                if (historyEl.children.length > 0) {
+                    historyEl.removeChild(historyEl.firstChild);
+                }
+            }
+            
+            historyEl.appendChild(historyItem);
+        }
+        
+        // Основная игровая логика
+        playButtonEl.addEventListener('click', function() {
+            // Проверяем, хватает ли баланса
+            if (balance < currentBet) {
+                resultMessageEl.textContent = 'Недостаточно монет для ставки!';
+                resultMessageEl.className = 'result-message lose';
+                return;
+            }
+            
+            // Снимаем ставку с баланса
+            balance -= currentBet;
+            updateBalance();
+            
+            // Генерируем случайное число от 1 до 10
+            const randomNumber = Math.floor(Math.random() * 10) + 1;
+            
+            // Проверяем выигрыш
+            const isWin = randomNumber === currentNumber;
+            
+            // Если выиграли, добавляем выигрыш
+            if (isWin) {
+                balance += currentBet * 2;
+                updateBalance();
+            }
+            
+            // Запускаем анимацию
+            animateNumbers(randomNumber, isWin);
+        });
+        
+        // Инициализация игры
+        updateBalance();
+        
+        // Добавляем несколько примеров в историю при загрузке
+        setTimeout(() => {
+            addToHistory(7, true);
+            addToHistory(2, false);
+            addToHistory(9, true);
+        }, 500);
+    </script>
+</body>
+</html>
